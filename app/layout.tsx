@@ -10,6 +10,7 @@ import "@fontsource-variable/anek-telugu/wdth.css";
 import "@fontsource-variable/anek-kannada/wdth.css";
 import "@fontsource-variable/anek-malayalam/wdth.css";
 import "./globals.css";
+import { THEME_BOOT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Bol Didi",
@@ -19,12 +20,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1f2766",
+  // Draw under the notch and the gesture bar; the page pads itself with the safe-area insets.
+  viewportFit: "cover",
+  // The phone's status bar takes the header's indigo, a shade deeper at night.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1f2766" },
+    { media: "(prefers-color-scheme: dark)", color: "#141a4a" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // data-theme is set by THEME_BOOT before React loads, so the server's HTML and the page differ there on purpose.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

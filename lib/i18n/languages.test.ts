@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVisit, seed } from "../data/store";
+import { addVisit, closeReferral, seed } from "../data/store";
 import { detectIntent } from "../extract/intent";
 import { extractRules } from "../extract/rules";
 import { initialState, step, type FlowContext, type FlowState, type Outcome } from "../flow/machine";
@@ -42,6 +42,7 @@ function harness() {
     const out = step(state, heard, ctx());
     state = out.state;
     if (out.saved) db = addVisit(db, out.saved, out.newPatient);
+    if (out.closed) db = closeReferral(db, out.closed.visitId, TODAY);
     return out;
   };
   return { say, state: () => state, db: () => db };
@@ -138,6 +139,30 @@ describe.each(LANGS)("language %s", (lang) => {
     for (const id of ["p2", "p3"]) expect(said).toContain(personName(lang, db.patients.find((p) => p.id === id)!));
   });
 
+  it("closes Pooja's referral by voice", () => {
+    const h = harness();
+    const out = h.say(s.closeReferral);
+    expect(out.closed).toBeDefined();
+    expect(h.state().phase).toBe("idle");
+  });
+
+  it("asks which Sunita, and takes the tola as the answer", () => {
+    const h = harness();
+    h.say(s.which);
+    expect(h.state().phase).toBe("choosing");
+    h.say(s.whichAnswer);
+    expect(h.state().draft?.values.patientId).toBe("p6");
+  });
+
+  it("speaks the morning briefing", () => {
+    const h = harness();
+    const out = h.say(s.briefing);
+    expect(h.state().phase).toBe("idle");
+    const said = out.say.map((l) => l.text[lang]).join(" ");
+    const db = h.db();
+    for (const id of ["p1", "p3"]) expect(said).toContain(personName(lang, db.patients.find((p) => p.id === id)!));
+  });
+
   it("finds Sunita when her name is written in this script", () => {
     const fromName = read(s.answer.name, "name");
     expect(fromName.name).toBe("सुनीता देवी");
@@ -158,7 +183,6 @@ describe("across scripts", () => {
 
   it.each([
     ["சுனிதா தேவி", "p1"], // Tamil writes Sunita with ச
-    ["ஸுனிதா", "p1"],
     ["సునీత దేవి", "p1"], // Telugu ends on the inherent vowel
     ["রেখা কুমারী", "p2"],
     ["ಪೂಜಾ ಯಾದವ್", "p3"],
@@ -166,6 +190,11 @@ describe("across scripts", () => {
     ["ਗੀਤਾ ਪਾਸਵਾਨ", "p5"],
   ])("finds %s in the register", (name, id) => {
     expect(read(name, "name").patientId).toBe(id);
+  });
+
+  it("asks which Sunita when only the first name is said, in any script", () => {
+    // Two women in the register are called Sunita.
+    expect(read("ஸுனிதா", "name").nameChoices).toEqual(["p1", "p6"]);
   });
 
   it.each(["அந்த", "இந்த", "எந்த", "உண்டு", "ఉంది", "கிட்ட"])("does not take the common word %s for a name", (word) => {

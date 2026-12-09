@@ -113,3 +113,117 @@ export function MarkIcon({ size = 34 }: { size?: number }) {
     </svg>
   );
 }
+
+/** The speaker crossed out: replies are on screen, not aloud. */
+export function SpeakerOffIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </svg>
+  );
+}
+
+/** "Aa": the size of the letters. */
+export function TextSizeIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M3 19 8 6l5 13M4.8 14.5h6.4M14.5 19l3.3-8.5L21 19M15.5 16.3h4.6" />
+    </svg>
+  );
+}
+
+/*
+  Field marks for the visit card: a picture beside every label, so the card
+  can be read by shape before it is read by word. Drawn small (18px), plain,
+  and from things she handles every day.
+*/
+const fieldPaths: Record<string, React.ReactNode> = {
+  // A woman's head and shoulders.
+  name: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0" />,
+  // A crescent moon: months are counted by moons.
+  month: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />,
+  // A heart with a pulse through it.
+  bp: (
+    <>
+      <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
+      <path d="M7 12h2.5l1.5-2.5 2 4 1.5-1.5H17" />
+    </>
+  ),
+  // A weighing scale.
+  weight: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="3" />
+      <path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10.5l1.5-2" />
+    </>
+  ),
+  // A tablet.
+  ifa: (
+    <>
+      <rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)" />
+      <path d="M10 8.2l4 7.6" />
+    </>
+  ),
+  // A hand held up: something she feels.
+  symptoms: <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6.5 6.5 0 0 1-11.6 4L3.6 15a1.6 1.6 0 0 1 2.6-1.8L8 15" />,
+  // A calendar page.
+  nextVisit: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v3" />
+    </>
+  ),
+};
+
+export function FieldIcon({ field, size = 18 }: { field: string; size?: number }) {
+  return (
+    <svg {...base} width={size} height={size} className="field-icon">
+      {fieldPaths[field]}
+    </svg>
+  );
+}
+
+export function SunIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </svg>
+  );
+}
+
+export function MoonIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
+    </svg>
+  );
+}
+
+/** Half light, half dark: follow the phone. */
+export function ThemeAutoIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function PersonIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
+
+export function SearchIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}

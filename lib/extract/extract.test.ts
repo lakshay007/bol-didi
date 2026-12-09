@@ -151,6 +151,46 @@ describe("reading a visit", () => {
     expect(ex.month).toBeUndefined();
   });
 
+  describe("a correction in the same breath", () => {
+    it("takes the value after 'nahi nahi' and marks it uncertain", () => {
+      const ex = read("Sunita Devi, BP 150 by 95, nahi nahi, 140 by 90");
+      expect(ex.bp).toEqual({ sys: 140, dia: 90 });
+      expect(ex.confidence.bp).toBeLessThan(0.7);
+      expect(ex.name).toBe("सुनीता देवी");
+    });
+
+    it("takes the value after 'sorry', with numbers spoken as words", () => {
+      const ex = read("Sunita Devi seventh month BP one fifty by ninety five, sorry, one forty by ninety");
+      expect(ex.bp).toEqual({ sys: 140, dia: 90 });
+      expect(ex.confidence.bp).toBeLessThan(0.7);
+      expect(ex.month).toBe(7);
+      expect(ex.confidence.month).toBe(0.9);
+    });
+
+    it("reads a bare value after the correction as the field said just before it", () => {
+      expect(read("saatva mahina, matlab aathva").month).toBe(8);
+      expect(read("BP 150 95, nahi nahi, 140 90").bp).toEqual({ sys: 140, dia: 90 });
+      expect(read("vajan 58 kilo, sorry 56").weight).toBe(56);
+      expect(read("agle hafte, nahi nahi, parson").nextVisit).toBe("2026-11-29");
+    });
+
+    it("hears a doubled 'no' in any language", () => {
+      expect(read("பிபி 150 பை 95, இல்ல இல்ல, 140 பை 90").bp).toEqual({ sys: 140, dia: 90 });
+    });
+
+    it("leaves a value alone when a filler 'matlab' does not change it", () => {
+      const ex = read("Sunita Devi, matlab, BP 150 by 95");
+      expect(ex.bp).toEqual({ sys: 150, dia: 95 });
+      expect(ex.confidence.bp).toBe(0.9);
+    });
+
+    it("does not treat a single 'nahi' as a correction", () => {
+      const ex = read("BP 150 by 95, sujan nahi, iron nahi le rahi");
+      expect(ex.bp).toEqual({ sys: 150, dia: 95 });
+      expect(ex.confidence.bp).toBe(0.9);
+    });
+  });
+
   it("reads bare answers when a field was asked for", () => {
     expect(read("120 80", "bp").bp).toEqual({ sys: 120, dia: 80 });
     expect(read("saatva", "month").month).toBe(7);

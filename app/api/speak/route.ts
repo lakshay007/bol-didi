@@ -1,5 +1,6 @@
 import { isLang, type Lang } from "@/lib/i18n/langs";
 import { config, keyNotSet } from "@/lib/server/config";
+import { rateLimited } from "@/lib/server/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ async function voiceId(key: string, configured: string): Promise<string | null> 
 export async function POST(request: Request) {
   const c = config();
   if (!c.elevenKey) return keyNotSet("ElevenLabs");
+  const limited = rateLimited(request, "speak");
+  if (limited) return limited;
 
   const body = (await request.json().catch(() => null)) as { text?: unknown; lang?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim() : "";

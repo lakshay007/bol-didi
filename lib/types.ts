@@ -70,6 +70,8 @@ export interface Extraction extends VisitValues {
   notSymptoms?: SymptomCode[];
   /** 0 to 1 per field that is present. */
   confidence: Partial<Record<FieldKey, number>>;
+  /** Two or more women in the register answer to the name she said: their ids. */
+  nameChoices?: string[];
 }
 
 export type Intent =
@@ -102,6 +104,9 @@ export interface Patient {
   month?: number;
   /** ISO date of the next visit already on the books. */
   nextDue?: string;
+  /** Her husband's name, used to tell two women of the same name apart. */
+  husband?: string;
+  husbandEn?: string;
 }
 
 export type AlertLevel = "urgent" | "refer" | "advise";
@@ -129,6 +134,8 @@ export interface Visit extends VisitValues {
   /** Required fields she chose to fill in later. */
   pendingFields: FieldKey[];
   transcript: string[];
+  /** Set when the ASHA confirmed a referred woman reached the facility. */
+  referralClosed?: { date: string; how: "voice" | "tap" };
 }
 
 /** One thing the app says, in every language: spoken in hers, shown in the screen's. */

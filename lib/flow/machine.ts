@@ -1,6 +1,8 @@
 import { evaluateAlerts, isPlausible } from "../rules/alerts";
-import { answerQuestion } from "../data/registers";
-import { alertLines, echo, question, readback, rejection, SAY, savedLine } from "./speech";
+import type { Checkin } from "../data/checkins";
+import { pickChoice } from "../extract/rules";
+import { answer, closeReferralFor, runCommand } from "./commands";
+import { alertLines, echo, question, readback, rejection, SAY, savedLine, trendLine, whichLine } from "./speech";
 import {
   FIELD_KEYS,
   type Extraction,
@@ -17,7 +19,7 @@ import {
 // what to say back, whether to open the mic). No browser, no network, no clock
 // of its own, so every branch can be tested.
 
-export type Phase = "idle" | "confirming" | "asking" | "cancelling" | "saved";
+export type Phase = "idle" | "confirming" | "asking" | "choosing" | "cancelling" | "saved";
 
 export interface Draft {
   values: VisitValues;
@@ -40,6 +42,10 @@ export interface FlowState {
   misses: number;
   /** Where to return if she decides not to cancel. */
   resume: Phase | null;
+  /** "Which Sunita?": the women her answer has to pick between. */
+  choices: string[];
+  /** What the choice is for: the visit being recorded, or closing a referral. */
+  choiceFor: "visit" | "close" | null;
 }
 
 export interface FlowContext {
@@ -48,6 +54,8 @@ export interface FlowContext {
   visits: Visit[];
   now: number;
   newId: () => string;
+  /** The women's phone check-ins, for the morning briefing. */
+  checkins?: Checkin[];
 }
 
 export interface Outcome {
@@ -57,6 +65,10 @@ export interface Outcome {
   listen: boolean;
   saved?: Visit;
   newPatient?: Patient;
+  /** A referral she confirmed was followed up. */
+  closed?: { visitId: string };
+  /** She asked for quiet mode by voice. */
+  quiet?: boolean;
 }
 
 /** Below this, a field is shown amber and never treated as certain. */
@@ -70,7 +82,18 @@ const MAX_GAP_QUESTIONS = FIELD_KEYS.length;
 const QUICK: FieldKey[] = ["weight", "symptoms", "ifa"];
 
 export function initialState(): FlowState {
-  return { phase: "idle", draft: null, pending: null, reading: [], asked: 0, retries: 0, misses: 0, resume: null };
+  return {
+    phase: "idle",
+    draft: null,
+    pending: null,
+    reading: [],
+    asked: 0,
+    retries: 0,
+    misses: 0,
+    resume: null,
+    choices: [],
+    choiceFor: null,
+  };
 }
 
 function emptyDraft(): Draft {
@@ -191,34 +214,73 @@ function finalize(state: FlowState, draft: Draft, ctx: FlowContext, before: Line
     transcript: draft.transcript,
   };
 
+  // Her last recorded BP, to say whether it has moved since.
+  const prev = known
+    ? ctx.visits
+        .filter((x) => x.patientId === known.id && x.bp && x.createdAt < ctx.now)
+        .sort((a, b) => b.createdAt - a.createdAt)[0]
+    : undefined;
+  const trend = prev?.bp && v.bp ? trendLine({ bp: prev.bp, date: prev.date }, v.bp) : null;
+
   return {
     state: { ...initialState(), phase: "saved", draft },
-    say: [...before, ...alertLines(alerts), savedLine(v)],
+    say: [...before, ...(trend ? [trend] : []), ...alertLines(alerts), savedLine(v)],
     listen: false,
     saved: visit,
     newPatient,
   };
 }
 
+/** Two or more women answer to the name: ask which, holding the rest of what she said. */
+function chooseName(state: FlowState, draft: Draft, reading: FieldKey[], ids: string[], ctx: FlowContext): Outcome {
+  const candidates = ids.map((id) => ctx.patients.find((p) => p.id === id)).filter((p): p is Patient => !!p);
+  return {
+    state: { ...state, phase: "choosing", draft, reading, pending: null, retries: 0, misses: 0, choices: candidates.map((c) => c.id), choiceFor: "visit" },
+    say: [whichLine(candidates)],
+    listen: true,
+  };
+}
+
+/** The extraction without its name, when the name is ambiguous. */
+function withoutName(ex: Extraction): Extraction {
+  const rest = { ...ex, confidence: { ...ex.confidence } };
+  delete rest.name;
+  delete rest.nameEn;
+  delete rest.patientId;
+  delete rest.nameChoices;
+  delete rest.confidence.name;
+  return rest;
+}
+
 function startVisit(heard: Heard, ctx: FlowContext): Outcome {
   const fresh = emptyDraft();
   fresh.transcript = [heard.text];
-  const { draft, changed, rejected } = merge(fresh, heard.extraction, ctx.today);
+  const ambiguous = heard.extraction.nameChoices ?? [];
+  const ex = ambiguous.length > 1 ? withoutName(heard.extraction) : heard.extraction;
+  const { draft, changed, rejected } = merge(fresh, ex, ctx.today);
   const base = { ...initialState() };
+  if (ambiguous.length > 1) return chooseName(base, draft, changed, ambiguous, ctx);
   if (changed.length) return confirmFields(base, draft, changed);
   // Everything she said was impossible (say, "BP 15 by 95"): say so and ask again.
   return askField({ ...base, asked: 1 }, draft, rejected[0], [rejection(rejected[0], heard.extraction, ctx.today)]);
 }
 
 function fromRest(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
+  const ex = heard.extraction;
   // "Who do I visit tomorrow?" names a day, but it is a question, not a visit.
-  const dayOnly = FIELD_KEYS.every((f) => f === "nextVisit" || !mentions(heard.extraction, f));
-  const hasFields = FIELD_KEYS.some((f) => mentions(heard.extraction, f));
-  if (hasFields && !(heard.intent === "question" && dayOnly)) return startVisit(heard, ctx);
+  const dayOnly = FIELD_KEYS.every((f) => f === "nextVisit" || !mentions(ex, f));
+  const onlyNameOrDay = FIELD_KEYS.every((f) => f === "name" || f === "nextVisit" || !mentions(ex, f));
+  const hasFields = FIELD_KEYS.some((f) => mentions(ex, f)) || (ex.nameChoices?.length ?? 0) > 1;
 
-  if (heard.intent === "question") {
-    return { state: { ...state, misses: 0 }, say: [answerQuestion(heard.text, ctx)], listen: false };
+  const command = runCommand(heard, ctx, state, onlyNameOrDay);
+  if (command) return command;
+  if (hasFields && !(heard.intent === "question" && dayOnly)) {
+    // A name alone ("Sunita") isn't a visit yet.
+    const fieldsBeyondName = FIELD_KEYS.some((f) => f !== "name" && mentions(ex, f));
+    if (fieldsBeyondName || mentions(ex, "name")) return startVisit(heard, ctx);
   }
+
+  if (heard.intent === "question") return answer(heard, ctx, state);
 
   const misses = state.misses + 1;
   if (misses >= 2) {
@@ -229,8 +291,40 @@ function fromRest(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
   return { state: { ...state, misses }, say: [SAY.unclear], listen: false };
 }
 
+function fromChoosing(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
+  const candidates = state.choices.map((id) => ctx.patients.find((p) => p.id === id)).filter((p): p is Patient => !!p);
+  const picked = pickChoice(heard.text, candidates);
+  const rest = { ...initialState() };
+
+  if (state.choiceFor === "close") {
+    if (picked) return closeReferralFor(picked, ctx, rest);
+    if (state.retries === 0) return { state: { ...state, retries: 1 }, say: [whichLine(candidates)], listen: true };
+    return { state: rest, say: [SAY.unclear], listen: false };
+  }
+
+  const draft = state.draft ?? emptyDraft();
+  const back = { ...state, choices: [], choiceFor: null, retries: 0 };
+  if (picked) {
+    const values = { ...draft.values, name: picked.name, nameEn: picked.nameEn, patientId: picked.id };
+    const status = { ...draft.status, name: "heard" as FieldStatus };
+    const noted = { ...draft, values, status, transcript: [...draft.transcript, heard.text] };
+    const reading = [...new Set<FieldKey>(["name", ...state.reading])];
+    return confirmFields(back, noted, FIELD_KEYS.filter((f) => reading.includes(f)));
+  }
+  if (state.retries === 0) return { state: { ...state, retries: 1 }, say: [whichLine(candidates)], listen: true };
+  // Still unclear: carry on with the rest, and ask her name properly later.
+  if (state.reading.length) return confirmFields(back, draft, state.reading);
+  return askField({ ...back, asked: state.asked + 1 }, draft, "name");
+}
+
 function fromConfirming(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
   const draft = state.draft!;
+  const ambiguous = heard.extraction.nameChoices ?? [];
+  if (ambiguous.length > 1) {
+    const noted: Draft = { ...draft, transcript: [...draft.transcript, heard.text] };
+    const { draft: next, changed } = merge(noted, withoutName(heard.extraction), ctx.today);
+    return chooseName(state, next, changed, ambiguous, ctx);
+  }
   const hasFields = FIELD_KEYS.some((f) => mentions(heard.extraction, f));
 
   // A correction, with or without "nahi" in front. Only what she named changes.
@@ -263,6 +357,12 @@ function fromConfirming(state: FlowState, heard: Heard, ctx: FlowContext): Outco
 function fromAsking(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
   const draft = state.draft!;
   const field = state.pending!;
+  const ambiguous = heard.extraction.nameChoices ?? [];
+  if (ambiguous.length > 1) {
+    const noted: Draft = { ...draft, transcript: [...draft.transcript, heard.text] };
+    const { draft: next, changed } = merge(noted, withoutName(heard.extraction), ctx.today);
+    return chooseName({ ...state, pending: null }, next, changed, ambiguous, ctx);
+  }
   const giveUp = (before: Line[]) => {
     const status = { ...draft.status, [field]: "pending" as FieldStatus };
     return advance({ ...state, pending: null }, { ...draft, status }, ctx, before);
@@ -307,19 +407,25 @@ function fromAsking(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
   return askAgain([], true);
 }
 
-function fromCancelling(state: FlowState, heard: Heard): Outcome {
+function fromCancelling(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
   if (heard.intent === "yes") {
     return { state: initialState(), say: [SAY.cancelled], listen: false };
   }
   const draft = state.draft!;
   const back: FlowState = { ...state, phase: state.resume ?? "confirming", resume: null };
-  const again = back.phase === "asking" && back.pending ? question(back.pending) : readback(draft.values, back.reading);
+  const candidates = back.choices.map((id) => ctx.patients.find((p) => p.id === id)).filter((p): p is Patient => !!p);
+  const again =
+    back.phase === "choosing"
+      ? whichLine(candidates)
+      : back.phase === "asking" && back.pending
+        ? question(back.pending)
+        : readback(draft.values, back.reading);
   return { state: back, say: [SAY.keptGoing, again], listen: true };
 }
 
 /** Advance the conversation by one utterance. */
 export function step(state: FlowState, heard: Heard, ctx: FlowContext): Outcome {
-  const midVisit = state.phase === "confirming" || state.phase === "asking";
+  const midVisit = state.phase === "confirming" || state.phase === "asking" || (state.phase === "choosing" && state.choiceFor === "visit");
   if (heard.intent === "cancel" && midVisit && state.draft) {
     return { state: { ...state, phase: "cancelling", resume: state.phase }, say: [SAY.cancelAsk], listen: true };
   }
@@ -328,8 +434,10 @@ export function step(state: FlowState, heard: Heard, ctx: FlowContext): Outcome 
       return fromConfirming(state, heard, ctx);
     case "asking":
       return fromAsking(state, heard, ctx);
+    case "choosing":
+      return fromChoosing(state, heard, ctx);
     case "cancelling":
-      return fromCancelling(state, heard);
+      return fromCancelling(state, heard, ctx);
     default:
       return fromRest(state, heard, ctx);
   }

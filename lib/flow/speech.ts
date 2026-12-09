@@ -149,3 +149,49 @@ export function alertLines(alerts: Alert[]): Line[] {
     };
   });
 }
+
+/** Where she lives, in the script this language shows: "टोला 2" or "Tola 2". */
+export function placeName(l: Lang, who: { village: string; villageEn?: string }): string {
+  return l === "hi" || l === "mr" ? who.village : (who.villageEn ?? who.village);
+}
+
+/** A change in BP big enough to mention: 10 or more systolic, or 5 or more diastolic. */
+export const TREND = { sys: 10, dia: 5 };
+
+/** "Her BP has gone up from 142 over 92 on 26 November." Null when it barely moved. */
+export function trendLine(prev: { bp: { sys: number; dia: number }; date: string }, now: { sys: number; dia: number }): Line | null {
+  const dSys = now.sys - prev.bp.sys;
+  const dDia = now.dia - prev.bp.dia;
+  const up = dSys >= TREND.sys || dDia >= TREND.dia;
+  const down = dSys <= -TREND.sys || dDia <= -TREND.dia;
+  if (up === down) return null; // no real change, or one up and one down
+  const { sys, dia } = prev.bp;
+  return { text: each((p, l) => (up ? p.bpUp : p.bpDown)(sys, dia, longDate(prev.date, l))) };
+}
+
+/** "Which Sunita: Tola 2, Ramesh's wife, or Tola 1, Suresh's wife?" */
+export function whichLine(
+  candidates: { name: string; nameEn?: string; village: string; villageEn?: string; husband?: string; husbandEn?: string }[],
+): Line {
+  return {
+    text: each((p, l) => {
+      const first = personName(l, candidates[0]).split(/\s+/)[0];
+      const options = candidates.map((c) => {
+        const place = placeName(l, c);
+        return c.husband ? p.wifeOf(personName(l, { name: c.husband, nameEn: c.husbandEn }), place) : p.inPlace(place);
+      });
+      return p.whichOne(first, options);
+    }),
+  };
+}
+
+export function referralDoneLine(who: { name?: string; nameEn?: string }): Line {
+  return { text: each((p, l) => p.referralDone(personName(l, who))) };
+}
+
+export function noReferralLine(who: { name?: string; nameEn?: string }): Line {
+  return { text: each((p, l) => p.noReferral(personName(l, who))) };
+}
+
+export const WHOSE_REFERRAL: Line = { text: each((p) => p.whoseReferral) };
+export const QUIET_ON: Line = { text: each((p) => p.quietOn) };

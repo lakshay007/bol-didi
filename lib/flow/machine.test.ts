@@ -3,7 +3,7 @@ import { detectIntent } from "../extract/intent";
 import { extractRules } from "../extract/rules";
 import { evaluateAlerts, isPlausible } from "../rules/alerts";
 import { dueList, monthlyReport } from "../data/registers";
-import { addVisit, seed } from "../data/store";
+import { addVisit, closeReferral, seed } from "../data/store";
 import { initialState, step, type FlowContext, type FlowState, type Outcome } from "./machine";
 import type { Heard } from "../types";
 
@@ -25,6 +25,7 @@ function harness() {
     const out = step(state, heard, ctx());
     state = out.state;
     if (out.saved) db = addVisit(db, out.saved, out.newPatient);
+    if (out.closed) db = closeReferral(db, out.closed.visitId, TODAY);
     return out;
   };
   return { say, state: () => state, db: () => db };
@@ -83,6 +84,16 @@ describe("the visit conversation", () => {
     const report = monthlyReport(h.db().visits, TODAY);
     expect(report.visits).toBe(4);
     expect(report.highBp).toBe(2);
+  });
+
+  it("reads back the corrected BP when she corrects herself mid-sentence", () => {
+    const h = harness();
+    const out = h.say("Sunita Devi, saatva mahina, BP 150 by 95, nahi nahi, 140 by 90");
+    expect(h.state().phase).toBe("confirming");
+    expect(h.state().draft!.values.bp).toEqual({ sys: 140, dia: 90 });
+    expect(h.state().draft!.status.bp).toBe("unsure");
+    expect(spoken(out)).toContain("140 बटा 90");
+    expect(spoken(out)).not.toContain("150");
   });
 
   it("asks 'what should I change?' after a bare no", () => {
@@ -194,6 +205,18 @@ describe("the visit conversation", () => {
     expect(h.state().phase).toBe("idle");
   });
 
+  it("speaks the morning briefing without starting a visit", () => {
+    const h = harness();
+    const out = h.say("aaj ka kaam batao");
+    expect(h.state().phase).toBe("idle");
+    expect(out.listen).toBe(false);
+    const said = spoken(out);
+    expect(said).toContain("सुनीता देवी"); // due today
+    expect(said).toContain("पूजा यादव"); // referred at her last visit (BP 142/92)
+    expect(said).toContain("अस्पताल");
+    expect(h.db().visits).toHaveLength(3); // the seeded visits only: nothing saved
+  });
+
   it("adds a woman who was not in the register", () => {
     const h = harness();
     h.say("Kavita Kumari chhatha mahina BP 120 by 80, agle hafte dobara jaanch");
@@ -202,7 +225,7 @@ describe("the visit conversation", () => {
     h.say("koi takleef nahi");
     const out = h.say("haan le rahi hai");
     expect(out.newPatient!.name).toBe("Kavita Kumari");
-    expect(h.db().patients).toHaveLength(6);
+    expect(h.db().patients).toHaveLength(7);
   });
 });
 
@@ -221,5 +244,129 @@ describe("fixed rules", () => {
     expect(evaluateAlerts({ bp: { sys: 150, dia: 95 }, symptoms: ["headache"] })[0].level).toBe("urgent");
     expect(evaluateAlerts({ bp: { sys: 165, dia: 100 } })[0].code).toBe("bp_severe");
     expect(evaluateAlerts({ symptoms: ["bleeding"] })[0].level).toBe("urgent");
+  });
+});
+
+/** Answer whatever is asked until the visit is saved: "haan" to read-backs, "pata nahi" to questions. */
+function finish(h: ReturnType<typeof harness>, first: string): Outcome[] {
+  const outs = [h.say(first)];
+  for (let i = 0; i < 12 && h.state().phase !== "saved" && h.state().phase !== "idle"; i++) {
+    outs.push(h.say(h.state().phase === "confirming" ? "haan" : "pata nahi"));
+  }
+  return outs;
+}
+const allSpoken = (outs: Outcome[]) => outs.map(spoken).join(" ");
+
+describe("trend versus last visit", () => {
+  it("says her BP has gone up since the last visit", () => {
+    const h = harness();
+    const said = allSpoken(finish(h, "Pooja Yadav, aathva mahina, BP 152 by 96"));
+    expect(h.state().phase).toBe("saved");
+    expect(said).toContain("142 बटा 92 से बढ़ा है");
+  });
+
+  it("says when it has come down", () => {
+    const h = harness();
+    expect(allSpoken(finish(h, "Pooja Yadav, aathva mahina, BP 126 by 82"))).toContain("142 बटा 92 से कम हुआ है");
+  });
+
+  it("stays quiet about a small change, or a first visit", () => {
+    const h = harness();
+    expect(allSpoken(finish(h, "Pooja Yadav, aathva mahina, BP 145 by 93"))).not.toMatch(/बढ़ा|कम हुआ/);
+    const first = harness();
+    expect(allSpoken(finish(first, "Rekha Kumari, paanchva mahina, BP 150 by 95"))).not.toMatch(/बढ़ा|कम हुआ/);
+  });
+});
+
+describe("closing a referral by voice", () => {
+  it("closes Pooja's referral, and the morning briefing stops naming her", () => {
+    const h = harness();
+    expect(spoken(h.say("aaj ka kaam batao"))).toContain("पूजा यादव");
+    const out = h.say("Pooja PHC gayi thi");
+    expect(out.closed).toBeDefined();
+    expect(spoken(out)).toBe("ठीक है। पूजा यादव का रेफ़रल पूरा हुआ।");
+    expect(h.state().phase).toBe("idle");
+    expect(spoken(h.say("aaj ka kaam batao"))).not.toContain("पूजा यादव");
+    expect(monthlyReport(h.db().visits, TODAY).referralsClosed).toBe(1);
+  });
+
+  it("says when there is nothing to close", () => {
+    const h = harness();
+    h.say("Pooja PHC gayi thi");
+    expect(spoken(h.say("Pooja PHC gayi thi"))).toContain("कोई रेफ़रल बाकी नहीं");
+    expect(spoken(h.say("Rekha Kumari hospital gayi thi"))).toContain("रेखा कुमारी का कोई रेफ़रल बाकी नहीं");
+  });
+
+  it("asks whose referral when no name is given, and ignores questions", () => {
+    const h = harness();
+    expect(spoken(h.say("woh PHC gayi thi"))).toBe("किसका रेफ़रल? नाम बताइए।");
+    const asked = h.say("Pooja kab gayi thi?");
+    expect(asked.closed).toBeUndefined();
+  });
+});
+
+describe("quiet mode by voice", () => {
+  it("switches replies to the screen", () => {
+    const h = harness();
+    const out = h.say("chup");
+    expect(out.quiet).toBe(true);
+    expect(h.state().phase).toBe("idle");
+  });
+});
+
+describe("which Sunita", () => {
+  it("asks which one, then carries on with the visit", () => {
+    const h = harness();
+    const out = h.say("Sunita, BP 120 by 80");
+    expect(h.state().phase).toBe("choosing");
+    expect(spoken(out)).toBe("कौन सी सुनीता: टोला 2 वाली, रमेश की पत्नी, या टोला 1 वाली, सुरेश की पत्नी?");
+    const next = h.say("tola 1");
+    expect(h.state().phase).toBe("confirming");
+    expect(h.state().draft!.values.patientId).toBe("p6");
+    expect(spoken(next)).toBe("सुनीता कुमारी, बी पी 120 बटा 80। सही है?");
+  });
+
+  it("understands the husband's name or 'the second one'", () => {
+    const byHusband = harness();
+    byHusband.say("Sunita, BP 120 by 80");
+    byHusband.say("Ramesh wali");
+    expect(byHusband.state().draft!.values.patientId).toBe("p1");
+    const bySecond = harness();
+    bySecond.say("Sunita, BP 120 by 80");
+    bySecond.say("doosri wali");
+    expect(bySecond.state().draft!.values.patientId).toBe("p6");
+  });
+
+  it("asks once more, then carries on without the name", () => {
+    const h = harness();
+    h.say("Sunita, BP 120 by 80");
+    expect(spoken(h.say("hmm"))).toContain("कौन सी सुनीता");
+    h.say("hmm");
+    expect(h.state().phase).toBe("confirming");
+    expect(h.state().draft!.values.patientId).toBeUndefined();
+    expect(h.state().draft!.values.bp).toEqual({ sys: 120, dia: 80 });
+  });
+
+  it("asks which one before closing a referral", () => {
+    const h = harness();
+    h.say("Sunita PHC gayi thi");
+    expect(h.state().phase).toBe("choosing");
+    expect(spoken(h.say("tola 2"))).toContain("सुनीता देवी का कोई रेफ़रल बाकी नहीं");
+  });
+
+  it("can be cancelled while choosing, and comes back to the question", () => {
+    const h = harness();
+    h.say("Sunita, BP 120 by 80");
+    h.say("cancel karo");
+    expect(h.state().phase).toBe("cancelling");
+    expect(spoken(h.say("nahi"))).toContain("कौन सी सुनीता");
+    expect(h.state().phase).toBe("choosing");
+  });
+
+  it("doesn't ask when the full name settles it", () => {
+    const h = harness();
+    h.say("Sunita Devi, BP 120 by 80");
+    expect(h.state().phase).toBe("confirming");
+    expect(h.state().draft!.values.patientId).toBe("p1");
   });
 });

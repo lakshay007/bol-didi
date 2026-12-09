@@ -36,6 +36,8 @@ export interface ListenOptions {
   onInterim?: (text: string) => void;
   /** 0 to 1, for the mic animation. */
   onLevel?: (level: number) => void;
+  /** Hosted only: how long the upload and transcription took, in ms. */
+  onTranscribed?: (ms: number) => void;
 }
 
 // --- Browser engine -------------------------------------------------------
@@ -137,6 +139,10 @@ function listenBrowser(opts: ListenOptions): ListenSession {
     rec.interimResults = true;
     rec.continuous = !oneAtATime;
     rec.maxAlternatives = 1;
+    // Offline, ask for recognition on the phone itself where the browser can
+    // do it (newer Chrome); elsewhere the engine reports "network" and the
+    // typing box and tap answers take over.
+    if (!navigator.onLine && "processLocally" in rec) (rec as Recognition & { processLocally: boolean }).processLocally = true;
     rec.onresult = (e) => {
       interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -296,6 +302,7 @@ function listenHosted(opts: ListenOptions): ListenSession {
     form.append("audio", blob);
     form.append("lang", opts.lang);
     let res: Response;
+    const sentAt = performance.now();
     try {
       res = await fetch("/api/transcribe", { method: "POST", body: form });
     } catch {
@@ -303,6 +310,7 @@ function listenHosted(opts: ListenOptions): ListenSession {
     }
     if (!res.ok) throw new SttError("provider", `transcribe ${res.status}`);
     const data = (await res.json()) as { text?: string };
+    opts.onTranscribed?.(Math.round(performance.now() - sentAt));
     return (data.text ?? "").trim();
   })();
 

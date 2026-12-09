@@ -12,7 +12,8 @@
   --indigo-soft: #e9ebf8;
   --ink: #1a1c29;
   --muted: #5a5f73;
-  --faint: #9a9fb3;
+  /* Placeholder text and "not said yet": 4.8:1 on white (was 2.6:1), readable in sun. */
+  --faint: #6c7187;
   --page: #eef0f5;
   --surface: #ffffff;
   --rule: #dcdfe9;
@@ -24,6 +25,17 @@
   --unsure-soft: #fff0d6;
   --ok: #147346;
   --ok-soft: #e2f3e9;
+  --danger-line: #f0c0b9;
+  /* Red behind white words: the urgent banner. Stays deep at night. */
+  --danger-bg: #c4352a;
+  --unsure-mark: #e39a17;
+  /* Indigo used as text on a surface: the same indigo by day, lifted at night. */
+  --indigo-ink: var(--indigo);
+  --track: #e2e4ed;
+  --tint: #eceef4;
+  --tint-2: #e0e3ee;
+  --hover: #f7f8fb;
+  --shadow: rgba(22, 27, 77, 0.45);
 
   /* One family, a cut for each script. The browser takes each letter from
      the first face that has it. */
@@ -33,7 +45,7 @@
 
   /* The speaking side's colours. Light on a phone, indigo on a wide screen. */
   --s-fg: var(--ink);
-  --s-strong: var(--indigo);
+  --s-strong: var(--indigo-ink);
   --s-muted: var(--muted);
   --s-surface: var(--surface);
   --s-line: var(--rule);
@@ -335,14 +347,14 @@ ol {
 }
 
 .alerts [data-level="urgent"] {
-  background: var(--danger);
+  background: var(--danger-bg);
   color: #fff;
 }
 
 .alerts [data-level="refer"] {
   background: var(--danger-soft);
   color: var(--danger);
-  box-shadow: inset 0 0 0 1px #f0c0b9;
+  box-shadow: inset 0 0 0 1px var(--danger-line);
 }
 
 .alerts [data-level="advise"] {
@@ -619,7 +631,7 @@ ol {
   overflow: hidden;
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--rule), 0 18px 40px -24px rgba(22, 27, 77, 0.45);
+  box-shadow: 0 0 0 1px var(--rule), 0 18px 40px -24px var(--shadow);
 }
 
 .card-head {
@@ -653,12 +665,12 @@ ol {
   width: 14px;
   height: 6px;
   border-radius: 3px;
-  background: #e2e4ed;
+  background: var(--track);
   transition: background 0.3s;
 }
 
 .meter-bar [data-status="heard"] { background: var(--indigo); }
-.meter-bar [data-status="unsure"] { background: #e39a17; }
+.meter-bar [data-status="unsure"] { background: var(--unsure-mark); }
 .meter-bar [data-status="confirmed"] { background: var(--ok); }
 .meter-bar [data-status="pending"] { background: var(--faint); }
 .meter-bar [data-asking] { background: var(--haldi); animation: blink 1.2s ease-in-out infinite; }
@@ -714,7 +726,7 @@ ol {
 }
 
 .field:not(:disabled):hover {
-  background: #f7f8fb;
+  background: var(--hover);
 }
 
 .field[data-asking] {
@@ -767,7 +779,7 @@ ol {
 }
 
 .field[data-status="unsure"] .field-value {
-  text-decoration: underline wavy #e39a17 1.5px;
+  text-decoration: underline wavy var(--unsure-mark) 1.5px;
   text-underline-offset: 6px;
 }
 
@@ -782,7 +794,7 @@ ol {
   gap: 8px;
   font-size: 1.125rem;
   font-weight: 680;
-  color: var(--indigo);
+  color: var(--indigo-ink);
 }
 
 .field-ask::before {
@@ -805,7 +817,7 @@ ol {
 }
 
 .tag-unsure { background: var(--unsure-soft); color: var(--unsure); }
-.tag-later { background: #eceef4; color: var(--muted); }
+.tag-later { background: var(--tint); color: var(--muted); }
 .tag-refer { background: var(--danger-soft); color: var(--danger); }
 
 /* ------------------------------------------------------------- Registers */
@@ -828,7 +840,7 @@ ol {
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: #e0e3ee;
+  background: var(--tint-2);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -845,7 +857,7 @@ ol {
 
 .tabs button[aria-selected="true"] {
   background: var(--surface);
-  color: var(--indigo);
+  color: var(--indigo-ink);
   box-shadow: 0 1px 3px rgba(22, 27, 77, 0.14);
 }
 
@@ -880,7 +892,7 @@ ol {
 }
 
 .register thead th {
-  background: #f6f7fa;
+  background: var(--hover);
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 650;
@@ -963,8 +975,8 @@ ol {
 }
 
 .due-when[data-tone="late"] { background: var(--danger-soft); color: var(--danger); }
-.due-when[data-tone="now"] { background: var(--haldi-soft); color: var(--indigo); }
-.due-when[data-tone="soon"] { background: var(--indigo-soft); color: var(--indigo); }
+.due-when[data-tone="now"] { background: var(--haldi-soft); color: var(--indigo-ink); }
+.due-when[data-tone="soon"] { background: var(--indigo-soft); color: var(--indigo-ink); }
 
 .report-month {
   padding: 14px 16px 6px;
@@ -1040,6 +1052,22 @@ ol {
   font-size: 0.875rem;
 }
 
+.pipe-ms,
+.pipe-total {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pipe-ms {
+  margin-top: 4px;
+  font-weight: 650;
+}
+
+.pipe-total {
+  margin-top: 8px;
+}
+
 .fine {
   max-width: 68ch;
   margin-top: 12px;
@@ -1103,7 +1131,7 @@ ol {
   font-weight: 760;
   font-stretch: 115%;
   line-height: 1.2;
-  color: var(--indigo);
+  color: var(--indigo-ink);
 }
 
 .lang-head p {
@@ -1119,7 +1147,7 @@ ol {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #eff0f6;
+  background: var(--tint);
 }
 
 .lang-grid {
@@ -1376,4 +1404,1279 @@ ol {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Quiet mode: replies on screen, not aloud. The switch sits beside the language pill. */
+.quiet-pill {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+/* On is white, like the language pill: a setting that is set. Haldi stays
+   reserved for "your turn to speak". */
+.quiet-pill[aria-pressed="true"] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--indigo);
+}
+.quiet-pill:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+
+/* Large answers after a reply the app couldn't use: one tap, same words as speech. */
+.big { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--haldi-soft); }
+.big-title { margin: 0 0 10px; font-weight: 650; color: var(--ink); }
+.big-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 10px; }
+.big-grid[data-many] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.big-btn {
+  min-height: 56px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--indigo-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: 2px solid var(--haldi);
+}
+.big-btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+@media (max-width: 420px) { .big-grid[data-many] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Her BP at the last visit, under today's. */
+.field-was { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+/* A referral she confirmed was followed up. */
+.tag-done { background: var(--ok-soft); color: var(--ok); }
+@media (max-width: 400px) { .quiet-pill span { display: none; } }
+/* Below 420px the tagline would be cut to "The voice reg…": better gone than broken. */
+@media (max-width: 419px) { .tagline { display: none; } }
+/* With the quiet switch in the header, the tagline gives way on narrow phones. */
+.brand { min-width: 0; }
+.brand > div { min-width: 0; }
+.tagline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wordmark { white-space: nowrap; }
+
+
+/* ===================================================================== */
+/*  Fitted to her phone. The rules below come from how an ASHA uses it:   */
+/*  a ₹8–12k Android, 360–412px wide, often in sun, often in one hand,    */
+/*  sometimes turned sideways on a doorstep, in any of ten scripts.       */
+/*  Each rule below says why it is there.                                */
+/* ===================================================================== */
+
+/* Notches, punch-holes and gesture bars: the indigo runs under them, the
+   words stay clear of them. viewport-fit=cover makes these insets real. */
+@media (max-width: 959px) {
+  .bar-in {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .stage {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .dock {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  /* The page always scrolls clear of the dock, whatever its height: a
+     longer status in Tamil, a bigger text size, a landscape phone. The
+     app measures the dock and sets --dock-h. */
+  .stage {
+    padding-bottom: calc(var(--dock-h, 150px) + 24px);
+  }
+  /* The logo is the logo: it does not grow with her text size, and gives
+     way before the controls do. */
+  .wordmark {
+    font-size: 22px;
+  }
+  /* The brand takes the space the controls leave; if that is too little
+     for the whole word (Tamil at the largest size on 360px), the mark
+     stands alone rather than showing "Bol Di". */
+  .brand {
+    flex: 1 1 0;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .bar-in {
+    gap: 8px;
+  }
+  @container (max-width: 130px) {
+    .wordmark {
+      display: none;
+    }
+  }
+  /* The reading she checks first never breaks: "150/95" stays on one line
+     in a half-width cell on a 360px phone, at any text size. */
+  .field[data-field="bp"] .field-value {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: min(2.125rem, 8.2vw);
+  }
+}
+
+/* A thumb is about 9mm: nothing she taps is under 48px. */
+.lang-pill,
+.quiet-pill {
+  min-height: 48px;
+}
+.tabs button {
+  min-height: 44px;
+}
+
+/* Which engine is running is for the demo table, not for her: on a phone it
+   lives in "How this runs" at the bottom, on a wide screen beside the talk. */
+.mode {
+  display: none;
+}
+
+/* Good news is not a warning: a visit brought back is indigo, not amber. */
+.notice-resumed {
+  background: var(--indigo-soft);
+  color: var(--indigo-ink);
+}
+
+/* "Try without a mic" and typing fold into one line on a phone, so after a
+   visit the screen shows her card and her registers, not demo buttons. */
+.try {
+  display: block;
+}
+.try-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--s-surface);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-fg);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.try-summary::-webkit-details-marker {
+  display: none;
+}
+.try-summary .section-title {
+  flex: 1;
+}
+.try-summary > svg:last-child {
+  transition: transform 0.2s;
+  color: var(--s-muted);
+}
+.try[open] > .try-summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.try[open] > .try-summary {
+  margin-bottom: 10px;
+}
+.try > .try-note {
+  margin: 0 0 10px;
+}
+.try > .chips {
+  margin-bottom: 10px;
+}
+
+/* Text size, under the screen languages. */
+.text-size {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.text-size-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 680;
+  color: var(--ink);
+}
+.text-size-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.text-size-btn {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1;
+}
+.text-size-btn[aria-pressed="true"] {
+  background: var(--indigo-soft);
+  box-shadow: inset 0 0 0 2px var(--indigo-ink);
+  color: var(--indigo-ink);
+}
+
+/* Field marks on the visit card: read the shape before the word. */
+.field-icon {
+  flex: none;
+  color: var(--muted);
+}
+.field[data-asking] .field-icon {
+  color: var(--indigo-ink);
+}
+.field[data-status="confirmed"] .field-icon {
+  color: var(--ok);
+}
+
+/* Indian scripts carry marks above and below the line (matras, conjuncts,
+   Tamil and Malayalam vowel signs). At Latin line-height they touch the
+   line above, so every non-English screen gets more room between lines. */
+html:not(:lang(en)) body {
+  line-height: 1.65;
+}
+html:not(:lang(en)) :is(.hint, .app-line, .said, .chip-text, .alerts p, .notice, .big-btn) {
+  line-height: 1.6;
+}
+html:not(:lang(en)) .field-value {
+  line-height: 1.4;
+}
+/* Long agglutinated words (Tamil, Malayalam, Telugu, Kannada) wrap rather
+   than run off a 360px screen. */
+:is(:lang(ta), :lang(ml), :lang(te), :lang(kn)) :is(.field-label, .section-title, .status, .tagline) {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------ Short screens (phones) */
+
+/* Smaller phones and phones with the browser bar showing: a smaller mic so
+   the card above it keeps two full rows. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .mic {
+    width: 76px;
+    height: 76px;
+  }
+  .mic svg {
+    width: 34px;
+    height: 34px;
+  }
+  .side {
+    min-height: 52px;
+  }
+  .status {
+    margin-bottom: 4px;
+  }
+}
+
+/* Sideways on a doorstep (landscape, ~360px tall): the dock becomes one slim
+   row, mic in the middle, status above it in one line. It took 40% of the
+   height before; now it takes about a quarter. */
+@media (max-width: 959px) and (max-height: 520px) {
+  .bar-in {
+    padding-top: calc(6px + env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+  .tagline {
+    display: none;
+  }
+  .dock {
+    padding-top: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+  .status {
+    min-height: 1.3em;
+    margin-bottom: 2px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dock-row {
+    max-width: 520px;
+  }
+  .mic {
+    width: 62px;
+    height: 62px;
+  }
+  .mic svg {
+    width: 28px;
+    height: 28px;
+  }
+  .side {
+    min-height: 48px;
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 12px;
+  }
+  .side-top {
+    display: none;
+  }
+}
+
+/* Wide screens: the engine line comes back beside the talk, and the try
+   section stays open (it is the demo table's main control). */
+@media (min-width: 960px) {
+  .mode {
+    display: inline-flex;
+  }
+}
+
+/* ---------------------------------------------------------------- Night */
+
+/* After dark, in a home lit by one bulb, a white screen is a torch in her
+   face and in the woman's. She picks Light, Dark or Auto (follows the
+   phone) under the screen language; the app writes the result on <html>
+   as data-theme, before first paint. Indigo and haldi keep their meanings. */
+:root[data-theme="dark"] {
+  --page: #0e1126;
+  --surface: #191d38;
+  --ink: #eceef8;
+  --muted: #a9aec8;
+  --faint: #8f94ae;
+  --rule: #2c3155;
+  --indigo-soft: #252b5a;
+  --indigo-ink: #b4bbff;
+  --haldi-soft: #3a3013;
+  --danger: #ff8d82;
+  --danger-soft: #3c1a17;
+  --danger-line: #6e2b25;
+  --danger-bg: #b3261e;
+  --unsure: #f5bb66;
+  --unsure-soft: #382810;
+  --unsure-mark: #f5bb66;
+  --ok: #66d6a0;
+  --ok-soft: #10301f;
+  --track: #2e3358;
+  --tint: #252946;
+  --tint-2: #20243f;
+  --hover: #1f2446;
+  --shadow: rgba(0, 0, 0, 0.6);
+  --focus: var(--haldi);
+  color-scheme: dark;
+}
+[data-theme="dark"] .bar,
+[data-theme="dark"] .dock {
+  background: #141a4a;
+}
+[data-theme="dark"] .card {
+  box-shadow: 0 0 0 1px var(--rule);
+}
+[data-theme="dark"] .sheet-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 960px) {
+  [data-theme="dark"] .col-speak {
+    background: #141a4a;
+  }
+  [data-theme="dark"] .dock {
+    background: none;
+  }
+}
+
+/* Light, Dark, Auto: three equal buttons under the text size. */
+.theme-title {
+  margin-top: 16px;
+}
+.theme-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+.theme-btn[aria-pressed="true"] {
+  background: var(--indigo-soft);
+  box-shadow: inset 0 0 0 2px var(--indigo-ink);
+  color: var(--indigo-ink);
+}
+[data-theme="dark"] .lang-tile[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--indigo-ink);
+}
+[data-theme="dark"] .lang-check {
+  background: var(--indigo-ink);
+  color: #141a4a;
+}
+
+/* ===================================================================== */
+/*  Offline, learned words, check-ins, the ANM page, "How are you?"      */
+/* ===================================================================== */
+
+/* No network: said plainly, in calm indigo, not as an error. Everything works. */
+.offline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--indigo-soft);
+  color: var(--indigo-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.offline i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.col-speak .offline {
+  background: var(--s-surface);
+  color: var(--s-fg);
+}
+
+/* "Learned: 'sunitha' means 'sunita'": a small green note, then gone. */
+.learned-just {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  animation: rise 0.3s ease-out both;
+}
+.learned-week {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.learned-none {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.learned-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--rule);
+}
+.learned-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.learned-from {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.learned-to {
+  font-weight: 700;
+  color: var(--ink);
+}
+.learned-forget {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--danger);
+  font-weight: 650;
+}
+.wb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+  color: var(--ink);
+}
+.wb-toggle input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--indigo);
+}
+
+/* The registers' header carries the page for the ANM, with how many visits wait. */
+.books-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--indigo-ink);
+  font-weight: 680;
+  font-size: 0.9375rem;
+}
+.export-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .export-count {
+  background: var(--indigo-ink);
+  color: #141a4a;
+}
+
+/* Check-in flags on the due list. */
+.tag-checkin {
+  display: inline-block;
+  margin-top: 4px;
+  white-space: normal;
+}
+.tag-checkin[data-level="call"] {
+  background: var(--danger-bg);
+  color: #fff;
+}
+.tag-checkin[data-level="see"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.due-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.due-checkin {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+/* "How are you, Didi?": warm, small, easy to close. Never in red or amber. */
+.wb {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--s-surface);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-fg);
+  animation: rise 0.3s ease-out both;
+}
+.wb-title {
+  font-size: 1.1875rem;
+  font-weight: 720;
+  margin-bottom: 12px;
+}
+.wb-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.wb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+.wb-face {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.wb-private {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  color: var(--s-muted);
+}
+.wb-reply {
+  font-size: 1.0625rem;
+  font-weight: 560;
+}
+.wb-help {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--indigo-soft);
+  color: var(--indigo-ink);
+  text-decoration: none;
+}
+.wb-help strong {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+.wb-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.wb-link {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--s-muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The register page: paper on the screen, paper on the printer. */
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1000px;
+  max-height: 96dvh;
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  animation: rise 0.22s ease-out both;
+}
+.page-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.page-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--indigo-ink);
+}
+.page-status[data-ok] {
+  color: var(--ok);
+}
+.paper {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 12px;
+  padding: 16px;
+  border-radius: 6px;
+  background: #fffdf7;
+  color: #1a1c29;
+  box-shadow: 0 0 0 1px #e4dfcf;
+}
+.paper-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #1a1c29;
+}
+.paper-head h2 {
+  font-size: 1.125rem;
+  font-weight: 760;
+}
+.paper-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0 12px;
+  font-size: 0.875rem;
+}
+.paper-meta div {
+  display: flex;
+  gap: 6px;
+}
+.paper-meta dd,
+.paper-sign span {
+  flex: 1;
+  min-width: 80px;
+  border-bottom: 1px solid #1a1c29;
+}
+.paper-scroll {
+  overflow-x: auto;
+}
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.paper-table th,
+.paper-table td {
+  padding: 6px;
+  border: 1px solid #b9b4a4;
+  text-align: left;
+  vertical-align: top;
+}
+.paper-table th {
+  background: #f1ecdc;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.paper-table tr[data-refer] td {
+  background: #fdebe8;
+}
+.paper-sign {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+  margin-left: auto;
+  max-width: 300px;
+  font-size: 0.875rem;
+}
+.page-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+}
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink);
+  font-weight: 700;
+}
+.page-btn-main {
+  background: var(--indigo);
+  box-shadow: none;
+  color: #fff;
+}
+@media (min-width: 640px) {
+  .page {
+    border-radius: 26px;
+  }
+}
+
+/* Printing the page: only the paper, black on white, landscape A4. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  html[data-printing-sheet] body > *:not(dialog),
+  html[data-printing-sheet] .app,
+  html[data-printing-sheet] .page-tools,
+  html[data-printing-sheet] .page-actions {
+    display: none !important;
+  }
+  html[data-printing-sheet] .sheet-dialog,
+  html[data-printing-sheet] .page,
+  html[data-printing-sheet] .paper {
+    position: static;
+    display: block;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+    margin: 0;
+    box-shadow: none;
+    background: #fff;
+    animation: none;
+  }
+  html[data-printing-sheet] .sheet-dialog::backdrop {
+    display: none;
+  }
+  html[data-printing-sheet] .paper-table {
+    font-size: 10pt;
+  }
+}
+
+/* The woman's check-in page: one question, two keys, as big as a phone allows. */
+.call {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+.call-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 760;
+  font-size: 1.125rem;
+  color: var(--indigo-ink);
+}
+.call-demo {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.call-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+.call-step {
+  color: var(--muted);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.call-q {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.call-keys {
+  color: var(--muted);
+}
+.call-start {
+  min-height: 64px;
+  border-radius: 18px;
+  background: var(--haldi);
+  color: var(--indigo);
+  font-size: 1.25rem;
+  font-weight: 760;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 120px;
+  border-radius: 22px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.key-n {
+  font-size: 2.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.key-yes {
+  background: var(--ok-soft);
+  color: var(--ok);
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.key-no {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--rule);
+}
+.call-urgent {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--danger-bg);
+  color: #fff;
+  font-weight: 650;
+}
+/* On a phone, "How are you?" sits after the reply and alerts, never above them. */
+.wb { order: 2; }
+
+/* ===================================================================== */
+/*  The door: first run and the lock screen. Calm, one thing per screen,  */
+/*  big targets, her language from the first tap. Indigo like the bar,    */
+/*  so the app and its door feel like one place.                          */
+/* ===================================================================== */
+.door {
+  --focus: var(--haldi);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: calc(32px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  background: var(--indigo);
+  color: #fff;
+}
+[data-theme="dark"] .door { background: #141a4a; }
+.door-blank { gap: 0; }
+.door-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.door-brand {
+  font-size: 1.375rem;
+  font-weight: 760;
+  font-stretch: 115%;
+}
+.door-hello {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #dfe2ff;
+  text-align: center;
+}
+.door-step {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.door-title {
+  font-size: 1.625rem;
+  font-weight: 720;
+  line-height: 1.3;
+  text-align: center;
+}
+.door-sub {
+  color: #c4c8eb;
+  text-align: center;
+  font-size: 1.0625rem;
+}
+.door-langs {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.door-langs .lang-tile {
+  min-height: 64px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+}
+.door-langs .lang-tile:hover,
+.door-langs .lang-tile[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 2px var(--haldi);
+}
+.door-langs .lang-native { color: #fff; }
+.door-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.door-field input {
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 0;
+  background: #fff;
+  color: var(--indigo);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.door-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.door-next,
+.door-danger {
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--haldi);
+  color: #1a1c29;
+  font-weight: 720;
+  font-size: 1.0625rem;
+}
+.door-danger { background: #ffb4ab; }
+.door-link {
+  min-height: 48px;
+  padding: 10px 14px;
+  color: #dfe2ff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.door-warn {
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* The PIN pad: four dots and phone-dialler keys, 64px each. */
+.pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.pin-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-align: center;
+}
+.pin-note {
+  max-width: 360px;
+  color: #c4c8eb;
+  text-align: center;
+  line-height: 1.5;
+}
+.pin-dots {
+  display: flex;
+  gap: 18px;
+  margin: 6px 0 2px;
+}
+.pin-dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition: background 0.12s;
+}
+.pin-dots i[data-on] { background: currentColor; }
+.pin-dots[data-error] { color: #ffb4ab; animation: shake 0.3s; }
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.pin-error {
+  min-height: 1.5em;
+  color: #ffb4ab;
+  font-weight: 600;
+  text-align: center;
+}
+.pin-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 14px 22px;
+}
+.pin-key {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.1s;
+}
+.pin-key:hover { background: rgba(255, 255, 255, 0.18); }
+.pin-key:active { background: rgba(255, 255, 255, 0.28); }
+.pin-key:disabled { opacity: 0.4; }
+.pin-del { background: none; font-size: 1.5rem; }
+@media (max-height: 640px) {
+  .pin-keys { grid-template-columns: repeat(3, 60px); gap: 10px 20px; }
+  .pin-key { width: 60px; height: 60px; font-size: 1.5rem; }
+  .door { gap: 10px; padding-top: calc(16px + env(safe-area-inset-top)); }
+}
+
+/* The PIN pad inside "My details" sits on a light sheet. */
+.me-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+.me-pin .pin-note,
+.me-pin .door-link { color: var(--muted); }
+.me-pin .pin-dots { color: var(--indigo-ink); }
+.me-pin .pin-dots[data-error],
+.me-pin .pin-error { color: var(--danger); }
+.me-pin .pin-key { background: var(--tint); color: var(--ink); }
+.me-pin .pin-key:hover { background: var(--tint-2); }
+.me-pin .pin-del { background: none; }
+
+/* ------------------------------------------------------- "My details" */
+.me-pill {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--haldi);
+  color: #1a1c29;
+  font-weight: 760;
+  font-size: 1.25rem;
+  transition: box-shadow 0.15s;
+}
+.me-pill:hover { box-shadow: 0 0 0 3px #fff; }
+.me-pill:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.me-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.me-group:first-of-type { border-top: 0; padding-top: 0; }
+.me .door-field { color: var(--ink); }
+.me .door-field input {
+  background: var(--tint);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.me .door-field input:focus { box-shadow: inset 0 0 0 2px var(--indigo-ink); outline: none; }
+.me-state {
+  font-weight: 650;
+  color: var(--muted);
+}
+.me-state[data-on] { color: var(--ok); }
+.me-small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.me-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.me-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.me-btn:hover { box-shadow: inset 0 0 0 2px var(--indigo-ink); }
+.me-btn-main { background: var(--indigo); color: #fff; box-shadow: none; }
+[data-theme="dark"] .me-btn-main { background: var(--indigo-ink); color: #141a4a; }
+.me-btn-quiet { background: none; box-shadow: none; color: var(--danger); text-decoration: underline; text-underline-offset: 3px; }
+.me-install { width: 100%; margin-top: 6px; background: var(--haldi); color: #1a1c29; box-shadow: none; }
+.me-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 650;
+}
+
+/* ------------------------------------------- Register search, by name */
+.find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 2px;
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.find:focus-within { box-shadow: inset 0 0 0 2px var(--indigo-ink); }
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+/* ===================================================================== */
+/*  At a desk. Some ASHAs fill the month's report at the PHC computer,    */
+/*  and the ANM reads the register on a laptop. Mouse and keyboard get    */
+/*  their own help; nothing here changes the phone.                       */
+/* ===================================================================== */
+.kbd-hint { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 960px) {
+  .kbd-hint {
+    display: block;
+    margin-top: 10px;
+    color: var(--s-muted);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+}
+
+/* A tablet held upright: one column, a little wider than a phone. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .stage { max-width: 720px; }
+  .bar-in { max-width: 720px; }
+}
+
+/* Long registers: the column names stay in view as she scrolls. */
+@media (min-width: 960px) {
+  .table-scroll {
+    max-height: min(70vh, 640px);
+    overflow: auto;
+  }
+  .register thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+/* A wide monitor: the visit card and the registers side by side, the
+   card staying put while she reads down the register. */
+@media (min-width: 1600px) {
+  .stage { grid-template-columns: minmax(420px, 30%) minmax(0, 1fr); }
+  .col-record {
+    display: grid;
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 28px 32px;
+  }
+  .col-record > * { max-width: none; }
+  .col-record > .card { position: sticky; top: 0; }
+  .col-record > .running { grid-column: 1 / -1; max-width: 1360px; }
+  .col-record > :not(.card):not(.books):not(.running) { grid-column: 1 / -1; }
 }

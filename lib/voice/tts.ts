@@ -5,8 +5,11 @@ import { LANG_INFO, LANGS, type Lang } from "../i18n/langs";
 import { speakable } from "./spellout";
 
 export interface Speaker {
-  /** Say each sentence in order. Resolves when the last one ends or on cancel. */
-  speakAll(texts: string[], lang: Lang): Promise<void>;
+  /**
+   * Say each sentence in order. Resolves when the last one ends or on cancel.
+   * `onStart` fires once, as the first sentence begins.
+   */
+  speakAll(texts: string[], lang: Lang, onStart?: () => void): Promise<void>;
   cancel(): void;
   /** Call from a tap handler once, so phones allow audio to start later. */
   unlock(): void;
@@ -25,6 +28,8 @@ function voiceFor(lang: Lang): SpeechSynthesisVoice | null {
   // An Indian voice first, then a network voice on Chrome (clearer), then anything.
   const indian = voices.filter((v) => v.lang.toLowerCase().replace("_", "-") === want);
   const pool = indian.length ? indian : voices;
+  // Offline, a network voice would stay silent: take one that lives on the phone.
+  if (typeof navigator !== "undefined" && !navigator.onLine) return pool.find((v) => v.localService) ?? pool[0];
   return pool.find((v) => /google/i.test(v.name)) ?? pool[0];
 }
 
@@ -115,7 +120,7 @@ export function createSpeaker(hostedVoice: () => boolean): Speaker {
     });
 
   return {
-    async speakAll(texts, lang) {
+    async speakAll(texts, lang, onStart) {
       const mine = ++run;
       // Numbers become words in the speaking language, so "150" is not read in English.
       const lines = texts.filter((t) => t.trim()).map((t) => speakable(t, lang));
@@ -129,6 +134,7 @@ export function createSpeaker(hostedVoice: () => boolean): Speaker {
           if (url) URL.revokeObjectURL(url);
           return;
         }
+        if (i === 0) onStart?.();
         if (url) await playClip(url);
         else await speakBrowser(lines[i], lang, mine);
       }

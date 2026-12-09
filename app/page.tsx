@@ -1,5 +1,5 @@
-import App from "@/components/App";
+import { Gate } from "@/components/Gate";
 
 export default function Page() {
-  return <App />;
+  return <Gate />;
 }

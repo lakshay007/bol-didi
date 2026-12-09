@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Project notes and planning: kept in a separate private repo (Hustple/bol-didi-notes), cloned into notes/
+/notes/

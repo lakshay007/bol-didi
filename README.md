@@ -60,6 +60,7 @@ To switch on hosted voice, copy `.env.example` to `.env`, fill in the keys and r
 | `ELEVENLABS_STT_LANGUAGE` | Optional. Used for Hindi and English speech; empty means auto-detect. Other languages always send their own code |
 | `ELEVENLABS_TTS_MODEL` | Optional. Defaults to `eleven_flash_v2_5` |
 | `ELEVENLABS_VOICE_ID` | Optional. Empty picks the first premade female voice |
+| `RATE_LIMIT_PER_MINUTE` | Optional. Requests per minute per address on each paid route. Defaults to 60 |
 
 Keys stay on the server. The browser only ever calls this app's own `/api` routes.
 

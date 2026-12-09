@@ -3,6 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { isLang, LANG_INFO } from "@/lib/i18n/langs";
 import { config, keyNotSet } from "@/lib/server/config";
+import { rateLimited } from "@/lib/server/ratelimit";
 import { SYMPTOM_CODES, type Extraction, type Intent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,8 @@ interface Body {
 export async function POST(request: Request) {
   const c = config();
   if (!c.anthropicKey) return keyNotSet("Anthropic");
+  const limited = rateLimited(request, "extract");
+  if (limited) return limited;
 
   const body = (await request.json().catch(() => null)) as Body | null;
   const text = typeof body?.text === "string" ? body.text.trim().slice(0, 1200) : "";
@@ -97,7 +100,10 @@ export async function POST(request: Request) {
       // If the model declines for policy reasons, the API retries on its default fallback.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM,
+      // The instructions never change, so they are cached: later turns read them
+      // at a tenth of the input price and start answering sooner. The message
+      // below carries everything that varies.
+      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       messages: [
         {
           role: "user",
@@ -111,6 +117,16 @@ export async function POST(request: Request) {
         },
       ],
       output_config: { effort: "low", format: betaZodOutputFormat(Reading) },
+    });
+
+    // Real token counts per turn, for the cost-per-visit estimate.
+    const u = message.usage;
+    console.info("[bol-didi] extract usage", {
+      model: message.model,
+      input: u.input_tokens,
+      cacheRead: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
+      output: u.output_tokens,
     });
 
     if (message.stop_reason === "refusal" || !message.parsed_output) {

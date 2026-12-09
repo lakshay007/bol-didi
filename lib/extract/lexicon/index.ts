@@ -28,6 +28,9 @@ export const CANON = {
   who: "kaun",
   howMany: "kitne",
   when: "kab",
+  work: "kaam",
+  went: "gayi", // she went (to the PHC): closes a referral
+  quiet: "chup", // switch replies to the screen
   // register fields
   bp: "bp",
   by: "by", // the separator in "150 by 95"

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { CheckIcon } from "./icons";
+import { CheckIcon, FieldIcon } from "./icons";
 import { PACKS, shortDate, type Lang } from "@/lib/i18n";
 import { fieldValue } from "@/lib/flow/speech";
 import type { Draft } from "@/lib/flow/machine";
@@ -12,6 +12,8 @@ interface Props {
   saved: boolean;
   today: string;
   lang: Lang;
+  /** Her BP at the visit before this one, "142/92", shown under today's. */
+  previousBp?: string;
   /** Tap a field to hear it again. */
   onSpeak: (field: FieldKey) => void;
 }
@@ -22,7 +24,7 @@ const WIDE: ReadonlySet<FieldKey> = new Set<FieldKey>(["name", "symptoms", "next
 const ORDER: FieldKey[] = ["name", "month", "bp", "weight", "ifa", "symptoms", "nextVisit"];
 
 /** The visit being recorded, filling in as she speaks. */
-export function VisitCard({ draft, asking, saved, today, lang, onSpeak }: Props) {
+export function VisitCard({ draft, asking, saved, today, lang, previousBp, onSpeak }: Props) {
   const p = PACKS[lang];
   const t = p.ui;
   const grid = useRef<HTMLDivElement>(null);
@@ -75,6 +77,7 @@ export function VisitCard({ draft, asking, saved, today, lang, onSpeak }: Props)
               aria-label={value ? `${p.field[field]}: ${value}. ${t.tapToHear}` : `${p.field[field]}: ${t.emptyField}`}
             >
               <span className="field-top">
+                <FieldIcon field={field} />
                 <span className="field-label">{p.field[field]}</span>
                 {st === "confirmed" && (
                   <span className="field-ok">
@@ -93,6 +96,7 @@ export function VisitCard({ draft, asking, saved, today, lang, onSpeak }: Props)
               ) : (
                 <span className="field-empty">{st === "pending" ? t.later : t.emptyField}</span>
               )}
+              {field === "bp" && previousBp && <span className="field-was">{t.wasBp(previousBp)}</span>}
             </button>
           );
         })}

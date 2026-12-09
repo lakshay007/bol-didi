@@ -42,6 +42,9 @@ const lexicon: Lexicon = {
   vomiting: ["বমি*"],
 
   today: ["আজ", "আজকে"],
+  work: ["কাজ", "কাজের", "কাজগুলো"], // "what is my work today?" asks for the morning briefing
+  went: ["গিয়েছিল", "গেছে", "গিয়েছে", "গেছিল"],
+  quiet: ["চুপ"],
   tomorrow: ["কাল", "কালকে", "আগামীকাল"],
   dayAfter: ["পরশু", "পরশুদিন"],
   next: ["পরের", "আগামী", "পরবর্তী"],

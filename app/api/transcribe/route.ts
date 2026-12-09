@@ -1,5 +1,6 @@
 import { isLang } from "@/lib/i18n/langs";
 import { config, keyNotSet } from "@/lib/server/config";
+import { rateLimited } from "@/lib/server/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,8 @@ const MAX_BYTES = 8 * 1024 * 1024;
 export async function POST(request: Request) {
   const c = config();
   if (!c.elevenKey) return keyNotSet("ElevenLabs");
+  const limited = rateLimited(request, "transcribe");
+  if (limited) return limited;
 
   const incoming = await request.formData().catch(() => null);
   const audio = incoming?.get("audio");
