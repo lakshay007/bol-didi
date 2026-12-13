@@ -3,6 +3,7 @@ import { words } from "@/lib/data/work";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, CloseIcon, SendIcon } from "./icons";
+import { PdfButton } from "./PdfButton";
 import { cells, headers, shareText, sheetRows } from "@/lib/data/export";
 import type { Db } from "@/lib/data/store";
 import { monthYear, PACKS, type Lang } from "@/lib/i18n";
@@ -22,7 +23,7 @@ interface Props {
   onSent: () => void;
   onClose: () => void;
   /** Print the register page, or save it as a PDF. */
-  onPrint: () => void;
+  makePdf: () => Promise<File>;
 }
 
 /*
@@ -31,7 +32,7 @@ interface Props {
   "Send to ANM" opens the phone's share sheet (WhatsApp is usually first);
   where there is none, WhatsApp directly. "Print" makes a clean A4 page or a PDF.
 */
-export function RegisterSheet({ mic, open, db, today, lang, ashaName, place, unsent, onSent, onClose, onPrint }: Props) {
+export function RegisterSheet({ mic, open, db, today, lang, ashaName, place, unsent, onSent, onClose, makePdf }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [shared, setShared] = useState(false);
   const p = PACKS[lang];
@@ -133,9 +134,7 @@ export function RegisterSheet({ mic, open, db, today, lang, ashaName, place, uns
               <SendIcon />
               {t.shareAnm}
             </button>
-            <button type="button" className="page-btn" onClick={onPrint}>
-              {t.printSheet}
-            </button>
+            <PdfButton label={t.printSheet} make={makePdf} />
           </div>
         </div>
       )}

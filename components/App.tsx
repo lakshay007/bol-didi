@@ -296,12 +296,14 @@ export default function App({ profile, onProfile, onLock, onRestored }: AppProps
   const checkinsRef = useRef<Checkin[]>([]);
   const [sentAt, setSentAt] = useState<number | undefined>(undefined);
   const [sheetPage, setSheetPage] = useState(false);
-  // The report being printed: rendered into <body> so print CSS can show it alone.
+  // The report being made into a PDF: rendered into <body>, outside the app and any dialog.
   const [printing, setPrinting] = useState<ReportKind | null>(null);
-  const printReport = useCallback((kind: ReportKind) => {
-    // On the page before the print dialog takes its snapshot.
+  const makePdf = useCallback(async (kind: ReportKind): Promise<File> => {
     flushSync(() => setPrinting(kind));
-    window.print();
+    const el = document.querySelector<HTMLElement>(".print-root .paper");
+    if (!el) throw new Error("report not rendered");
+    const { reportPdf } = await import("@/lib/pdf");
+    return reportPdf(el, `bol-didi-${kind === "anc" ? "anc-register" : kind === "due" ? "due-list" : "monthly-report"}-${todayIso()}.pdf`);
   }, []);
   const [wellbeing, setWellbeing] = useState<Settings["wellbeing"]>({});
   const [resumed, setResumed] = useState(false);
@@ -1484,7 +1486,7 @@ export default function App({ profile, onProfile, onLock, onRestored }: AppProps
               flags={flags}
               unsent={unsent}
               onExport={() => setSheetPage(true)}
-              onPrint={printReport}
+              makePdf={makePdf}
               tab={regTab}
               onTab={setRegTab}
             />
@@ -1493,7 +1495,7 @@ export default function App({ profile, onProfile, onLock, onRestored }: AppProps
       </main>
 
       {db && boot && (
-        <RegisterSheet mic={micInSheet} open={sheetPage} db={db} today={boot.today} lang={uiLang} ashaName={profile.name} place={profile.place} unsent={unsent} onSent={markSent} onClose={() => setSheetPage(false)} onPrint={() => printReport("anc")} />
+        <RegisterSheet mic={micInSheet} open={sheetPage} db={db} today={boot.today} lang={uiLang} ashaName={profile.name} place={profile.place} unsent={unsent} onSent={markSent} onClose={() => setSheetPage(false)} makePdf={() => makePdf("anc")} />
       )}
 
       {db && boot && <PrintReport kind={printing} db={db} today={boot.today} lang={uiLang} ashaName={profile.name} place={profile.place} />}
