@@ -1235,7 +1235,7 @@ export default function App({ profile, onProfile, onLock, onRestored, onLogOut }
     <MarkIcon size={54}/><h1>{copy.choose}</h1>
     {recovery ? <p role="alert">{uiLang==="hi"?"रजिस्टर नहीं खुला। डेटा नहीं बदला गया।":"Cannot open the register. Existing data has been kept."}</p> :
       <div className="work-actions">
-        <button onClick={()=>reset(true)}><strong>{w.demo}</strong><span>{copy.practice}</span></button>
+        <button onClick={()=>reset(true)}><strong>{copy.resume}</strong><span>{copy.practice}</span></button>
         <button onClick={()=>reset(false)}><strong>{w.own}</strong><span>{copy.own}</span></button>
       </div>}
     {failed && <p className="work-error" role="alert">{saveError}</p>}

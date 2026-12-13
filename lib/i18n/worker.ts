@@ -2,19 +2,20 @@ import type { Lang } from "./langs";
 
 // Short labels for actions used outdoors. Keep these independent of the language
 // she chooses for dictation.
-const copy: Record<Lang, [string, string, string, string, string, string, string, string, string, string, string]> = {
+const copy: Record<Lang, [string, string, string, string, string, string, string, string, string, string, string, string]> = {
   en: [
     "Type",
     "Tap the mic and say the name and visit details.",
     "Change",
     "Choose a register",
     "Start with an empty register",
-    "Practise with fictional names",
+    "Earlier visits are already in the register",
     "Couldn’t save. Check phone storage and retry.",
     "Share live",
     "Stop",
     "Reset demo",
     "Tap to speak",
+    "Continue from past records",
   ],
   hi: [
     "लिखें",
@@ -22,12 +23,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "सुधारें",
     "कौन सा रजिस्टर खोलें?",
     "खाली रजिस्टर से शुरू करें",
-    "बनावटी नामों से सीखें",
+    "पिछली मुलाकातें रजिस्टर में पहले से हैं",
     "जानकारी सेव नहीं हुई। फ़ोन में जगह देखकर फिर कोशिश करें।",
     "लाइव दिखाएँ",
     "रोकें",
     "फिर से अभ्यास",
     "माइक दबाकर बोलें",
+    "पिछले रिकॉर्ड से जारी रखें",
   ],
   bn: [
     "লিখুন",
@@ -35,12 +37,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "সংশোধন",
     "রেজিস্টার বাছুন",
     "খালি রেজিস্টার দিয়ে শুরু করুন",
-    "কাল্পনিক নামে অনুশীলন করুন",
+    "আগের ভিজিট রেজিস্টারে আগে থেকেই আছে",
     "সেভ হয়নি। ফোনের জায়গা দেখে আবার চেষ্টা করুন।",
     "সরাসরি দেখান",
     "থামুন",
     "আবার অনুশীলন",
     "মাইক চেপে বলুন",
+    "আগের রেকর্ড থেকে চালিয়ে যান",
   ],
   mr: [
     "लिहा",
@@ -48,12 +51,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "दुरुस्ती",
     "नोंदवही निवडा",
     "रिकामी नोंदवही सुरू करा",
-    "काल्पनिक नावांनी सराव करा",
+    "मागील भेटी नोंदवहीत आधीच आहेत",
     "नोंद झाली नाही. फोनमधील जागा तपासा.",
     "थेट दाखवा",
     "थांबा",
     "पुन्हा सराव",
     "माइक दाबून बोला",
+    "मागील नोंदींपासून पुढे सुरू ठेवा",
   ],
   ta: [
     "எழுதவும்",
@@ -61,12 +65,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "திருத்து",
     "பதிவேட்டைத் தேர்வு செய்க",
     "காலிப் பதிவேட்டில் தொடங்கவும்",
-    "கற்பனைப் பெயர்களுடன் பயிற்சி",
+    "முந்தைய வருகைகள் பதிவேட்டில் ஏற்கனவே உள்ளன",
     "சேமிக்க முடியவில்லை. இடம் உள்ளதா பாருங்கள்.",
     "நேரலை",
     "நிறுத்து",
     "மீண்டும் பயிற்சி",
     "மைக்கைத் தொட்டுப் பேசவும்",
+    "முந்தைய பதிவுகளிலிருந்து தொடரவும்",
   ],
   te: [
     "రాయండి",
@@ -74,12 +79,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "సరిచేయి",
     "రిజిస్టర్ ఎంచుకోండి",
     "ఖాళీ రిజిస్టర్‌తో మొదలుపెట్టండి",
-    "కల్పిత పేర్లతో సాధన",
+    "గత సందర్శనలు రిజిస్టర్‌లో ఇప్పటికే ఉన్నాయి",
     "సేవ్ కాలేదు. ఫోన్‌లో స్థలం చూడండి.",
     "ప్రత్యక్షంగా చూపు",
     "ఆపు",
     "మళ్లీ సాధన",
     "మైక్ నొక్కి మాట్లాడండి",
+    "గత రికార్డుల నుంచి కొనసాగించండి",
   ],
   kn: [
     "ಬರೆಯಿರಿ",
@@ -87,12 +93,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "ತಿದ್ದು",
     "ದಾಖಲೆ ಪುಸ್ತಕ ಆರಿಸಿ",
     "ಖಾಲಿ ಪುಸ್ತಕದಿಂದ ಆರಂಭಿಸಿ",
-    "ಕಲ್ಪಿತ ಹೆಸರುಗಳೊಂದಿಗೆ ಅಭ್ಯಾಸ",
+    "ಹಿಂದಿನ ಭೇಟಿಗಳು ನೋಂದಣಿಯಲ್ಲಿ ಈಗಾಗಲೇ ಇವೆ",
     "ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಫೋನಿನಲ್ಲಿ ಜಾಗ ಪರಿಶೀಲಿಸಿ.",
     "ನೇರವಾಗಿ ತೋರಿಸಿ",
     "ನಿಲ್ಲಿಸಿ",
     "ಮತ್ತೆ ಅಭ್ಯಾಸ",
     "ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ",
+    "ಹಿಂದಿನ ದಾಖಲೆಗಳಿಂದ ಮುಂದುವರಿಸಿ",
   ],
   ml: [
     "എഴുതുക",
@@ -100,12 +107,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "തിരുത്തുക",
     "രജിസ്റ്റർ തിരഞ്ഞെടുക്കുക",
     "ഒഴിഞ്ഞ രജിസ്റ്ററിൽ തുടങ്ങുക",
-    "സാങ്കൽപ്പിക പേരുകളിൽ പരിശീലിക്കുക",
+    "മുൻ സന്ദർശനങ്ങൾ രജിസ്റ്ററിൽ ഇതിനകം ഉണ്ട്",
     "സേവ് ചെയ്യാനായില്ല. ഫോണിൽ ഇടം നോക്കൂ.",
     "തത്സമയം കാണിക്കുക",
     "നിർത്തുക",
     "വീണ്ടും പരിശീലിക്കുക",
     "മൈക്ക് അമർത്തി പറയൂ",
+    "മുൻ രേഖകളിൽ നിന്ന് തുടരുക",
   ],
   gu: [
     "લખો",
@@ -113,12 +121,13 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "સુધારો",
     "રજિસ્ટર પસંદ કરો",
     "ખાલી રજિસ્ટરથી શરૂ કરો",
-    "કાલ્પનિક નામોથી અભ્યાસ",
+    "અગાઉની મુલાકાતો રજિસ્ટરમાં પહેલેથી છે",
     "સાચવાયું નથી. ફોનમાં જગ્યા તપાસો.",
     "લાઇવ બતાવો",
     "રોકો",
     "ફરી અભ્યાસ",
     "માઇક દબાવી બોલો",
+    "અગાઉના રેકોર્ડથી આગળ વધો",
   ],
   pa: [
     "ਲਿਖੋ",
@@ -126,15 +135,16 @@ const copy: Record<Lang, [string, string, string, string, string, string, string
     "ਸੁਧਾਰੋ",
     "ਰਜਿਸਟਰ ਚੁਣੋ",
     "ਖਾਲੀ ਰਜਿਸਟਰ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ",
-    "ਕਾਲਪਨਿਕ ਨਾਵਾਂ ਨਾਲ ਅਭਿਆਸ",
+    "ਪਿਛਲੀਆਂ ਮੁਲਾਕਾਤਾਂ ਰਜਿਸਟਰ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਹਨ",
     "ਸੇਵ ਨਹੀਂ ਹੋਇਆ। ਫ਼ੋਨ ਵਿੱਚ ਥਾਂ ਵੇਖੋ।",
     "ਲਾਈਵ ਦਿਖਾਓ",
     "ਰੋਕੋ",
     "ਮੁੜ ਅਭਿਆਸ",
     "ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲੋ",
+    "ਪਿਛਲੇ ਰਿਕਾਰਡ ਤੋਂ ਜਾਰੀ ਰੱਖੋ",
   ],
 };
 export function workerWords(lang: Lang) {
-  const [type, hint, edit, choose, own, practice, saveError, share, stop, reset, tap] = copy[lang];
-  return { type, hint, edit, choose, own, practice, saveError, share, stop, reset, tap };
+  const [type, hint, edit, choose, own, practice, saveError, share, stop, reset, tap, resume] = copy[lang];
+  return { type, hint, edit, choose, own, practice, saveError, share, stop, reset, tap, resume };
 }

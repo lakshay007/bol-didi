@@ -30,7 +30,7 @@ export interface Db {
 const STORAGE_KEY = "boldidi.v3";
 const OLDER_KEYS = ["boldidi.v2"];
 
-/** Six fictional women, with next visits set relative to the day of seeding. Two are called Sunita. */
+/** Six sample women, with next visits set relative to the day of seeding. Two are called Sunita. */
 export function seed(today: string): Db {
   const patients: Patient[] = [
     { id: "p1", name: "सुनीता देवी", nameEn: "Sunita Devi", village: "टोला 2", villageEn: "Tola 2", month: 7, nextDue: today, husband: "रमेश", husbandEn: "Ramesh" },

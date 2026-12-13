@@ -282,8 +282,8 @@ function Board({ s, connection }: { s: Snapshot; connection: string }) {
           </div>
         ))}
       </footer>
-      <div className={styles.note}>
-        Fictional data only <span>Read-only observer</span>
+      <div className={styles.note} style={{ justifyContent: "flex-end" }}>
+        <span>Read-only observer</span>
       </div>
     </div>
   );
@@ -421,7 +421,7 @@ export default function Observer({ embedded = false }: { embedded?: boolean }) {
           </label>
           <button disabled={busy}>{busy ? "Connecting…" : "Join as observer →"}</button>
           {error && <p role="alert">{error}</p>}
-          <small>Read-only access · Fictional patients only</small>
+          <small>Read-only access</small>
         </form>
       )}
     </div>
