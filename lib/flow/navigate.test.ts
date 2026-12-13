@@ -216,3 +216,11 @@ describe("putting the app on the home screen", () => {
     expect(navCommand("home screen")).toEqual({ to: "back" });
   });
 });
+
+describe("logging out by voice", () => {
+  it("opens her details, where log out asks before removing anything", () => {
+    expect(navCommand("log out")).toEqual({ to: "me" });
+    expect(navCommand("लॉग आउट करो")).toEqual({ to: "me" });
+    expect(navCommand("sign out")).toEqual({ to: "me" });
+  });
+});

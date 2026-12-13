@@ -911,3 +911,37 @@
   color: var(--ink);
   font-size: 0.95rem;
 }
+
+/* Log out: at the very end of My details, red only once she has asked for it. */
+.me-out {
+  margin-top: 10px;
+}
+.sheet-dialog .me-btn.me-btn-out {
+  width: 100%;
+  background: transparent;
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1.5px var(--danger-line);
+}
+.me-out-warn {
+  margin: 4px 0 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.sheet-dialog .me-btn.me-btn-danger {
+  background: var(--danger-bg);
+  color: #fff;
+  box-shadow: none;
+}
+.door .door-warn-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.door .door-link.door-out {
+  min-height: 44px;
+  opacity: 0.85;
+  font-size: 0.95rem;
+}

@@ -299,6 +299,10 @@ export interface Ui {
   install: string;
   /** iPhones have no install button: how to add it from the Share menu. */
   installIos: string;
+  /** Logging out of this phone: the button, what it removes, and the button that does it. */
+  logOut: string;
+  logOutWarn: string;
+  logOutConfirm: string;
   kbdTalk: string;
   kbdType: string;
   searchName: string;

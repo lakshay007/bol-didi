@@ -69,6 +69,10 @@ Bol Didi installs as an app (a PWA). On Android, open it in Chrome and choose **
 
 Installed, it opens in its own window without the browser bar, and it opens with no network: the service worker (`public/sw.js`) keeps the app on the phone from the first visit. On a weak signal it opens the kept copy after four seconds instead of waiting. Long-press the icon for shortcuts to the **Due list**, the **Registers** and **Type a visit**. The service worker runs in production builds only (`npm run build && npm start`, Docker, or Vercel).
 
+## Log out of a phone
+
+There is no server account: the name, the PIN and the register live on the phone. **My details → Log out of this phone** removes all of them, after a warning that offers to save a copy first, and the app goes back to the welcome screen for the next person. A locked phone has the same button under **Forgot PIN?**, so someone who doesn't know the PIN can start fresh too. The offline listening model stays, because it holds no records and is a 250 MB download. Saying "log out" opens My details; nothing is removed by voice.
+
 ## Try it in one minute
 
 1. Choose your language on first use. The language button at the top changes the screen and voice together. The **Speaking language** option inside that picker changes only the language you speak and hear, so the screen can stay in English while you speak Hindi or Tamil.

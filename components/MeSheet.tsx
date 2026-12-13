@@ -20,6 +20,8 @@ interface Props {
   onLock: () => void;
   /** A copy was brought back: the app reloads its records. */
   onRestored: () => void;
+  /** Log out of this phone, after she has confirmed it. */
+  onLogOut: () => void;
   onClose: () => void;
 }
 
@@ -30,7 +32,7 @@ type Pin = null | "new" | "again" | "restore";
   ANM), the PIN lock, a copy of her records to keep, and putting the app on
   her home screen. Everything here stays on the phone.
 */
-export function MeSheet({ mic, open, lang, profile, onProfile, onLock, onRestored, onClose }: Props) {
+export function MeSheet({ mic, open, lang, profile, onProfile, onLock, onRestored, onLogOut, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   /** Whether the phone can put the app on its home screen, kept up to date while the sheet is open. */
   const installable = useSyncExternalStore(onInstallChange, installState, () => "none" as const);
@@ -45,6 +47,8 @@ export function MeSheet({ mic, open, lang, profile, onProfile, onLock, onRestore
   const [copy, setCopy] = useState<string | null>(null);
   const [model, setModel] = useState<WhisperState>(whisperState);
   const [hasModel, setHasModel] = useState(false);
+  /** She tapped "Log out": what it removes, and the button that does it. */
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => onWhisper(setModel), []);
 
@@ -60,6 +64,7 @@ export function MeSheet({ mic, open, lang, profile, onProfile, onLock, onRestore
         setPin(null);
         setNote(null);
         setError(undefined);
+        setLeaving(false);
       });
     }
     if (!open && d.open) d.close();
@@ -307,6 +312,34 @@ export function MeSheet({ mic, open, lang, profile, onProfile, onLock, onRestore
                 </button>
               )}
               {installable === "ios" && <p className="me-install-ios">{t.installIos}</p>}
+
+              <section className="me-group me-out" aria-labelledby="me-out-title">
+                {!leaving ? (
+                  <button type="button" id="me-out-title" className="me-btn me-btn-out" onClick={() => setLeaving(true)}>
+                    {t.logOut}
+                  </button>
+                ) : (
+                  <div role="alertdialog" aria-labelledby="me-out-title" aria-describedby="me-out-warn">
+                    <p id="me-out-title" className="text-size-title">
+                      {t.logOut}
+                    </p>
+                    <p id="me-out-warn" className="me-out-warn">
+                      {t.logOutWarn}
+                    </p>
+                    <div className="me-row">
+                      <button type="button" className="me-btn" onClick={download}>
+                        {t.backupSave}
+                      </button>
+                      <button type="button" className="me-btn me-btn-danger" onClick={onLogOut}>
+                        {t.logOutConfirm}
+                      </button>
+                      <button type="button" className="me-btn me-btn-quiet" onClick={() => setLeaving(false)}>
+                        {t.back}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
             </>
           )}
         </div>

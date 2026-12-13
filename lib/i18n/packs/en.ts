@@ -298,6 +298,9 @@ const en: Pack = {
     restorePin: "Enter the PIN this copy was saved with",
     install: "Put Bol Didi on my home screen",
     installIos: "To put Bol Didi on your home screen: tap Share, then “Add to Home Screen”.",
+    logOut: "Log out of this phone",
+    logOutWarn: "Logging out removes your name, your PIN and every record from this phone, so someone else can start fresh. Save a copy first if you will need them.",
+    logOutConfirm: "Remove everything and log out",
     kbdTalk: "Hold Space to talk",
     kbdType: "/ to type",
     searchName: "Search by name",
@@ -348,7 +351,7 @@ const en: Pack = {
     noteUseChrome: "Use Chrome, or the sample lines.",
     noteNoVoice: (language) => `This device has no ${language} voice, so replies are shown as text.`,
     fineprint:
-      "Danger alerts come from fixed thresholds in code, never from the language model. The five women are fictional and their records stay in this browser.",
+      "Danger alerts come from fixed thresholds in code, never from the language model. Records stay in this browser.",
     reset: "Reset demo data",
   },
 

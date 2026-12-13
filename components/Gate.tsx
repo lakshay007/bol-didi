@@ -9,6 +9,8 @@ import { PinPad } from "./PinPad";
 import { isLang, LANG_INFO, LANGS, PACKS, type Lang } from "@/lib/i18n";
 import { EMPTY_PROFILE, loadProfile, saveProfile, type Profile } from "@/lib/profile";
 import { vault } from "@/lib/secure/vault";
+import { forgetAccount } from "@/lib/account";
+import { applyTheme } from "@/lib/theme";
 
 /*
   The door to the app. First run: her language, her name, a PIN (or "skip
@@ -43,6 +45,8 @@ export function Gate() {
   const [blocked,setBlocked] = useState(false);
   const [wait, setWait] = useState(0);
   const [forgot, setForgot] = useState(false);
+  /** On the lock screen: someone else has the phone and asked to log out. */
+  const [leaving, setLeaving] = useState(false);
   const [session, setSession] = useState(0);
   const lastActive = useRef(0);
   const t = PACKS[lang].ui;
@@ -145,6 +149,25 @@ export function Gate() {
     setError(w ? t.pinWait(w) : t.pinWrong);
   };
 
+  /** Log out of this phone: her records, PIN, details and settings go; the next person starts at the welcome screen. */
+  const logOut = useCallback(async () => {
+    const store = appStorage();
+    await forgetAccount(store, vault, Object.keys(store));
+    // Her theme and letter size were on the page itself.
+    applyTheme("auto");
+    document.documentElement.style.fontSize = "";
+    setProfile(EMPTY_PROFILE);
+    setLang("en");
+    setFirstPin("");
+    setError(undefined);
+    setForgot(false);
+    setLeaving(false);
+    setWait(0);
+    setStep("lang");
+    setSession((n) => n + 1);
+    setDoor("onboard");
+  }, []);
+
   const updateProfile = useCallback((p: Profile) => {
     saveProfile(p);
     setProfile(p);
@@ -161,6 +184,7 @@ export function Gate() {
         onProfile={updateProfile}
         onLock={lock}
         onRestored={() => setSession((n) => n + 1)}
+        onLogOut={logOut}
       />
     );
   }
@@ -177,7 +201,18 @@ export function Gate() {
       <main className="door" lang={lang}>
         {head}
         <p className="door-hello">{t.hello(profile.name)}</p>
-        {!forgot ? (
+        {leaving ? (
+          <section className="door-warn" role="alertdialog" aria-labelledby="leave-title" aria-describedby="leave-warn">
+            <p id="leave-title" className="door-warn-title">{t.logOut}</p>
+            <p id="leave-warn">{t.logOutWarn}</p>
+            <button type="button" className="door-danger" onClick={() => void logOut()}>
+              {t.logOutConfirm}
+            </button>
+            <button type="button" className="door-link" onClick={() => setLeaving(false)}>
+              {t.back}
+            </button>
+          </section>
+        ) : !forgot ? (
           <>
             <PinPad
               title={t.enterPin}
@@ -188,6 +223,9 @@ export function Gate() {
             />
             <button type="button" className="door-link" onClick={() => setForgot(true)}>
               {t.forgotPin}
+            </button>
+            <button type="button" className="door-link door-out" onClick={() => setLeaving(true)}>
+              {t.logOut}
             </button>
           </>
         ) : (

@@ -253,9 +253,11 @@ interface AppProps {
   onProfile: (p: Profile) => void;
   onLock: () => void;
   onRestored: () => void;
+  /** Log out of this phone: everything of hers goes, and the welcome screen comes back. */
+  onLogOut: () => void;
 }
 
-export default function App({ profile, onProfile, onLock, onRestored }: AppProps) {
+export default function App({ profile, onProfile, onLock, onRestored, onLogOut }: AppProps) {
   const [meOpen, setMeOpen] = useState(false);
   const [decided, setDecided] = useState<DecidedTurn | null>(null);
   /** Which engine heard the sentence being handled, for "How Didi decided". */
@@ -1500,7 +1502,7 @@ export default function App({ profile, onProfile, onLock, onRestored }: AppProps
 
       {db && boot && <PrintReport kind={printing} db={db} today={boot.today} lang={uiLang} ashaName={profile.name} place={profile.place} />}
 
-      <MeSheet mic={micInSheet} open={meOpen} lang={uiLang} profile={profile} onProfile={onProfile} onLock={onLock} onRestored={onRestored} onClose={() => setMeOpen(false)} />
+      <MeSheet mic={micInSheet} open={meOpen} lang={uiLang} profile={profile} onProfile={onProfile} onLock={onLock} onRestored={onRestored} onLogOut={onLogOut} onClose={() => setMeOpen(false)} />
 
       <LanguageSheet
         mic={micInSheet}

@@ -116,6 +116,8 @@ const PHRASES: [Nav, string[]][] = [
       "my details", "details", "profile", "my profile", "account", "मेरी जानकारी", "प्रोफाइल", "प्रोफ़ाइल", "meri jankari", "माझी माहिती",
       // Putting the app on the home screen is in her details.
       "install", "install app", "add to home screen", "इंस्टॉल", "ऐप इंस्टॉल", "होम स्क्रीन पर लगाओ", "install karo",
+      // So is logging out; it asks there before anything is removed.
+      "log out", "logout", "sign out", "लॉग आउट", "लॉगआउट", "साइन आउट",
     ],
   ],
   [{ to: "type" }, ["type", "keyboard", "i will type", "write", "टाइप", "कीबोर्ड", "लिखना", "लिखूंगी", "लिखो", "likhna", "likhungi", "टाइप करूंगी"]],
