@@ -832,6 +832,9 @@
   color: #402806;
   padding-inline: 10px;
 }
+[data-theme="dark"] .worker .demo-options[data-sharing] summary {
+  color: var(--haldi);
+}
 .worker .demo-options[data-sharing] ~ .col-speak .turn-you:not([open]) {
   font-size: 1rem;
 }

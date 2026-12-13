@@ -227,8 +227,8 @@ const en: Pack = {
     sheetPlace: "Sub-centre",
     sheetSign: "Signature",
     checkinTag: (s) => `Check-in: ${s}`,
-    checkinLink: "Phone check-in (demo)",
-    checkinDemo: "Pilot demo: between visits, an automatic phone call asks her these questions.",
+    checkinLink: "Phone check-in",
+    checkinDemo: "Between visits, an automatic phone call asks her these questions.",
     checkinHello: (name) => `Namaste ${name}. Your ASHA didi wants to know how you are.`,
     checkinQ: {
       bleeding: "Is there any bleeding?",
@@ -348,11 +348,11 @@ const en: Pack = {
     noteHostedStt: "Speech to text through the server.",
     noteClaude: "Reads the fields. The rule parser cross-checks every number.",
     noteHostedVoice: "Text to speech through the server.",
-    noteUseChrome: "Use Chrome, or the sample lines.",
+    noteUseChrome: "Use Chrome, or the example lines.",
     noteNoVoice: (language) => `This device has no ${language} voice, so replies are shown as text.`,
     fineprint:
       "Danger alerts come from fixed thresholds in code, never from the language model. Records stay in this browser.",
-    reset: "Reset demo data",
+    reset: "Start over with the earlier records",
   },
 
   samples: {

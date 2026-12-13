@@ -166,7 +166,7 @@ function Board({ s, connection }: { s: Snapshot; connection: string }) {
                 <MicIcon size={32} />
                 <strong>{s.recording && connection === "Live" ? "Listening…" : "Ready for the first message"}</strong>
                 {connection === "Waiting"
-                  ? "Opening the sample register…"
+                  ? "Opening the register…"
                   : "The worker’s words will appear here after each turn."}
               </div>
             )}
@@ -380,7 +380,7 @@ export default function Observer({ embedded = false }: { embedded?: boolean }) {
       });
       if (!res.ok) {
         setError(
-          res.status === 403 ? "Code invalid, expired or already used." : "Pairing unavailable. Try the laptop demo.",
+          res.status === 403 ? "Code invalid, expired or already used." : "Pairing unavailable right now. Try again in a moment.",
         );
         return;
       }
@@ -405,7 +405,7 @@ export default function Observer({ embedded = false }: { embedded?: boolean }) {
           <Brand />
           <h1>Observe a live visit</h1>
           <p>
-            In the worker app, open <b>Sample data</b> and select <b>Share live</b>. Enter the one-time code within 3
+            In the worker app, open <b>Live view</b> and select <b>Share live</b>. Enter the one-time code within 3
             minutes.
           </p>
           <label>
